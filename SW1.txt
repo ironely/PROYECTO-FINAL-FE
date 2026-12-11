@@ -1,0 +1,54 @@
+enable
+configure terminal
+hostname SW1
+banner motd # Acceso Restringido - Ironely Fulcar - 20260567 #
+
+vlan 300
+ name Docentes_Estudiantes
+vlan 500
+ name Academicos
+vlan 999
+ name Admin_Nativa
+exit
+
+ip dhcp snooping
+ip dhcp snooping vlan 300,500,999
+no ip dhcp snooping information option
+ip arp inspection vlan 300,500,999
+
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+exit
+
+interface range FastEthernet0/23 - 24
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+ channel-group 1 mode active
+exit
+
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport nonegotiate
+exit
+
+interface range FastEthernet0/9 , FastEthernet0/17
+ switchport mode access
+ switchport access vlan 500
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+exit
+
+end
+write memory

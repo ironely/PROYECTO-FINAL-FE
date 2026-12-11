@@ -1,0 +1,80 @@
+enable
+configure terminal
+hostname R3-DHCP
+banner motd # Acceso Restringido - Ironely Fulcar - 20260567 #
+
+interface GigabitEthernet0/0/0
+ description Hacia R1
+ ip address 5.67.75.101 255.255.255.252
+ no shutdown
+
+interface GigabitEthernet0/1/0
+ description Hacia R2
+ ip address 5.67.75.105 255.255.255.252
+ no shutdown
+
+interface GigabitEthernet0/2/0
+ description Hacia SWM1
+ ip address 5.67.75.97 255.255.255.252
+ no shutdown
+
+interface GigabitEthernet0/3/0
+ description Hacia ISP
+ ip address 209.165.200.225 255.255.255.248
+ no shutdown
+exit
+
+ip dhcp excluded-address 5.67.74.129 5.67.74.140
+ip dhcp excluded-address 5.67.74.1 5.67.74.5
+ip dhcp excluded-address 5.67.75.1 5.67.75.5
+ip dhcp excluded-address 5.67.75.65 5.67.75.70
+ip dhcp excluded-address 5.67.72.1 5.67.72.10
+ip dhcp excluded-address 5.67.64.1 5.67.64.10
+ip dhcp excluded-address 5.67.75.33 5.67.75.40
+
+ip dhcp pool VLAN2_SERVIDORES
+ network 5.67.74.128 255.255.255.128
+ default-router 5.67.74.129
+ dns-server 5.67.74.131
+ip dhcp pool VLAN3_EMPLEADOS
+ network 5.67.74.0 255.255.255.128
+ default-router 5.67.74.1
+ dns-server 5.67.74.131
+ip dhcp pool VLAN4_FINANZAS
+ network 5.67.75.0 255.255.255.224
+ default-router 5.67.75.1
+ dns-server 5.67.74.131
+ip dhcp pool VLAN5_TI
+ network 5.67.75.64 255.255.255.224
+ default-router 5.67.75.65
+ dns-server 5.67.74.131
+ip dhcp pool VLAN6_WIFI
+ network 5.67.72.0 255.255.254.0
+ default-router 5.67.72.1
+ dns-server 5.67.74.131
+ option 43 ip 5.67.72.2
+ip dhcp pool VLAN300_DOCENTES
+ network 5.67.64.0 255.255.248.0
+ default-router 5.67.64.1
+ dns-server 5.67.74.131
+ip dhcp pool VLAN500_ACADEMICOS
+ network 5.67.75.32 255.255.255.224
+ default-router 5.67.75.33
+ dns-server 5.67.74.131
+exit
+
+ip route 5.67.74.128 255.255.255.128 5.67.75.98
+ip route 5.67.74.0 255.255.255.128 5.67.75.98
+ip route 5.67.75.0 255.255.255.224 5.67.75.98
+ip route 5.67.75.64 255.255.255.224 5.67.75.98
+ip route 5.67.72.0 255.255.254.0 5.67.75.98
+ip route 5.67.64.0 255.255.248.0 5.67.75.106
+ip route 5.67.64.0 255.255.248.0 5.67.75.102 5
+ip route 5.67.75.32 255.255.255.224 5.67.75.106
+ip route 5.67.75.32 255.255.255.224 5.67.75.102 5
+ip route 5.67.75.112 255.255.255.240 5.67.75.106
+ip route 5.67.75.112 255.255.255.240 5.67.75.102 5
+
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+end
+write memory

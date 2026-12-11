@@ -1,0 +1,43 @@
+enable
+configure terminal
+hostname R1
+banner motd # Acceso Restringido - Ironely Fulcar - 20260567 #
+
+interface GigabitEthernet0/0/0
+ ip address 5.67.75.102 255.255.255.252
+ no shutdown
+exit
+
+interface GigabitEthernet0/0
+no shutdown
+exit
+
+interface GigabitEthernet0/0.300
+ encapsulation dot1Q 300
+ ip address 5.67.64.2 255.255.248.0
+ ip helper-address 5.67.75.101
+ standby version 2
+ standby 300 ip 5.67.64.1
+ standby 300 priority 100
+exit
+
+interface GigabitEthernet0/0.500
+ encapsulation dot1Q 500
+ ip address 5.67.75.34 255.255.255.224
+ ip helper-address 5.67.75.101
+ standby version 2
+ standby 500 ip 5.67.75.33
+ standby 500 priority 100
+exit
+
+interface GigabitEthernet0/0.999
+ encapsulation dot1Q 999 native
+ ip address 5.67.75.114 255.255.255.240
+ standby version 2
+ standby 999 ip 5.67.75.113
+ standby 999 priority 100
+exit
+
+ip route 0.0.0.0 0.0.0.0 5.67.75.101
+end
+write memory

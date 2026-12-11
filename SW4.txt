@@ -1,0 +1,49 @@
+enable
+configure terminal
+hostname SW4
+banner motd # Acceso Restringido - Ironely Fulcar - 20260567 #
+
+vlan 6
+ name WIFI
+vlan 7
+ name Nativa
+exit
+
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+exit
+
+interface GigabitEthernet0/2
+ switchport mode access
+ switchport access vlan 6
+ spanning-tree portfast
+ ip dhcp snooping trust
+ ip arp inspection trust
+exit
+
+interface range FastEthernet0/2 - 3
+ switchport mode access
+ switchport access vlan 6
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+exit
+
+interface FastEthernet0/1
+ shutdown
+interface range FastEthernet0/4 - 24
+ shutdown
+exit
+
+ip dhcp snooping
+ip dhcp snooping vlan 6
+no ip dhcp snooping information option
+end
+write memory

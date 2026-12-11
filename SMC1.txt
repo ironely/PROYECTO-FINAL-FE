@@ -1,0 +1,80 @@
+SMC1
+enable
+configure terminal
+hostname SMC1
+banner motd # Acceso Restringido - Ironely Fulcar - 20260567 #
+enable secret Cisco123
+ip domain-name itla.edu.do
+username Admin secret Cisco123
+username 20260567 secret Cisco123
+crypto key generate rsa
+1024
+ip ssh version 2
+line vty 0 15
+ transport input ssh
+ login local
+exit
+vlan 2
+ name Servidores
+vlan 3
+ name Empleados
+vlan 4
+ name Finanzas
+vlan 5
+ name TI
+vlan 6
+ name WIFI
+vlan 7
+ name Nativa
+exit
+ip routing
+interface GigabitEthernet1/1/1	
+ no switchport
+ ip address 5.67.75.98 255.255.255.252
+ no shutdown
+exit
+interface Vlan2
+ ip address 5.67.74.129 255.255.255.128
+ ip helper-address 5.67.75.97
+ no shutdown
+interface Vlan3
+ ip address 5.67.74.1 255.255.255.128
+ ip helper-address 5.67.75.97
+ no shutdown
+interface Vlan4
+ ip address 5.67.75.1 255.255.255.224
+ ip helper-address 5.67.75.97
+ no shutdown
+interface Vlan5
+ ip address 5.67.75.65 255.255.255.224
+ ip helper-address 5.67.75.97
+ no shutdown
+interface Vlan6
+ ip address 5.67.72.1 255.255.254.0
+ ip helper-address 5.67.75.97
+ no shutdown
+exit
+interface range GigabitEthernet1/0/22 - 23
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport nonegotiate
+ channel-group 2 mode active
+ no shutdown
+exit
+interface Port-channel2
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport nonegotiate
+ no shutdown
+exit
+
+interface GigabitEthernet1/0/24
+ switchport mode trunk
+ switchport trunk native vlan 7
+ switchport nonegotiate
+ no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 5.67.75.97
+end
+write memory
